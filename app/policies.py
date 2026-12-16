@@ -28,7 +28,8 @@ POLICIES: dict[str, TablePolicy] = {
     "quest_logs": TablePolicy(owner="user_id"),
     "quest_history": TablePolicy(owner="user_id", ops=frozenset({"select", "insert"})),
     "daily_activity": TablePolicy(owner="user_id", ops=frozenset({"select"})),
-    "explorer_journal_entries": TablePolicy(owner="user_id", public_read="is_published = true"),
+    # Public "Discovery Stream" removed in app 1.0.1: entries are private to their owner.
+    "explorer_journal_entries": TablePolicy(owner="user_id"),
     "journal_encouragements": TablePolicy(owner="from_user_id", ops=frozenset({"select", "insert", "delete"})),
     "scan_history": TablePolicy(owner="user_id", device="device_id", ops=frozenset({"select", "insert", "delete"})),
     "health_metrics": TablePolicy(owner="user_id", device="device_id", ops=frozenset({"select", "insert", "upsert"})),

@@ -342,3 +342,6 @@ CREATE TABLE IF NOT EXISTS google_api_calls (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_google_api_calls_created ON google_api_calls(created_at DESC);
+
+-- App 1.0.1 removed the public Discovery Stream: make every journal entry private.
+UPDATE explorer_journal_entries SET is_published = false WHERE is_published = true;

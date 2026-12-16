@@ -89,7 +89,7 @@ check("stats trigger fired", j["data"][0]["quests_completed"] == 1 and j["data"]
 r = c.post("/v1/rpc/sync_permission_state", json={"p_user_id": A, "p_permission_type": "background_location", "p_granted": True}, headers=h(A)).json()
 check("sync_permission_state", r["error"] is None, r)
 
-# journal: publish, public read, seals, counts, delete
+# journal: private-only entries, seals, counts, delete
 s, j = q({"table": "explorer_journal_entries", "op": "insert", "values": {"user_id": A, "title": "Walk", "body_text": "Nice", "step_count": 100, "is_published": False, "ai_generated": True}, "returning": True}, A)
 eid = j["data"][0]["id"]
 check("journal insert select single", s == 200 and eid, j)
@@ -97,7 +97,7 @@ s, j = q({"table": "explorer_journal_entries", "op": "select", "columns": "*", "
 check("unpublished hidden from B", all(e["id"] != eid for e in j["data"]), j)
 q({"table": "explorer_journal_entries", "op": "update", "values": {"is_published": True}, "filters": [{"column": "id", "op": "eq", "value": eid}]}, A)
 s, j = q({"table": "explorer_journal_entries", "op": "select", "columns": "*", "filters": [{"column": "is_published", "op": "eq", "value": True}], "limit": 20}, B)
-check("published visible to B", any(e["id"] == eid for e in j["data"]), j)
+check("published entry still private to A (Discovery Stream removed)", all(e["id"] != eid for e in j["data"]), j)
 s, j = q({"table": "explorer_journal_entries", "op": "update", "values": {"title": "defaced"}, "filters": [{"column": "id", "op": "eq", "value": eid}], "returning": True}, B)
 check("B can't edit A's published entry", j["data"] == [], j)
 s, j = q({"table": "journal_encouragements", "op": "insert", "values": {"journal_entry_id": eid, "from_user_id": B, "seal_type": "wax"}}, B)
