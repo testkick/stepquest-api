@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from . import db, google
@@ -67,6 +67,15 @@ async def google_error_handler(_: Request, e: google.GoogleError):
 async def health():
     await db.fetch("SELECT 1")
     return {"ok": True}
+
+
+APP_ADS_TXT_DEFAULT = "google.com, pub-6132197283655690, DIRECT, f08c47fec0942fa0"
+
+
+@app.get("/app-ads.txt", response_class=PlainTextResponse)
+async def app_ads_txt():
+    """IAB app-ads.txt for AdMob. Served at the domain listed as the App Store Marketing URL."""
+    return os.environ.get("APP_ADS_TXT", APP_ADS_TXT_DEFAULT).replace("\\n", "\n") + "\n"
 
 
 @app.get("/v1/config")
